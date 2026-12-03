@@ -58,9 +58,10 @@
 
     <script>
     // Talks & tutorials, newest first. Sourced from CV.
-    // type: invited | tutorial | seminar | talk
+    // type: invited | tutorial | seminar | panel | talk
     const TALKS = [
         // 2026
+        {t:"Towards AI-Native 6G: The Role of Semantic Communication in Future Wireless Networks", ev:"Panelist — Workshop WS37, IEEE GLOBECOM 2026 (11:30 AM – 12:30 PM, Room Naples 2601B)", loc:"Macau", d:"Dec 11, 2026", y:2026, type:"panel"},
         {t:"Reasoning-Driven Semantic Communication for AI-Native Networks", ev:"Tutorial — IEEE Vehicular Technology Conference (VTC Fall)", loc:"Boston, MA, USA", d:"Sep 6, 2026", y:2026, type:"tutorial"},
         {t:"Future Networks Lasting Impact: Engineering Environmental Responsibility", ev:"IEEE Future Networks (online webinar, global)", loc:"Virtual", d:"Apr 22, 2026", y:2026, type:"seminar"},
         {t:"What If Networks Could Understand What They Are Sending? Semantic Communication for Smarter 6G", ev:"Dept. of Electrical & Computer Engineering, University of Massachusetts Dartmouth", loc:"Dartmouth, MA, USA", d:"Apr 3, 2026", y:2026, type:"seminar"},
@@ -96,6 +97,7 @@
         invited:  {label:"Invited Talk", cls:"badge-journal"},
         tutorial: {label:"Tutorial",     cls:"badge-book"},
         seminar:  {label:"Seminar",      cls:"badge-conf"},
+        panel:    {label:"Panel",        cls:"badge-preprint"},
         talk:     {label:"Talk",         cls:"badge-other"}
     };
 
@@ -104,6 +106,7 @@
         {key:"invited",  label:"Invited Talks", match:t => t.type === "invited"},
         {key:"tutorial", label:"Tutorials",     match:t => t.type === "tutorial"},
         {key:"seminar",  label:"Seminars",      match:t => t.type === "seminar"},
+        {key:"panel",    label:"Panels",        match:t => t.type === "panel"},
         {key:"talk",     label:"Other",         match:t => t.type === "talk"}
     ];
 

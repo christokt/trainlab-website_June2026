@@ -613,12 +613,6 @@ h1, h2, h3, h4 {
 }
 
 @media (max-width: 768px) {
-    .nav-links {
-        display: none;
-    }
-    .mobile-menu-btn {
-        display: block;
-    }
     .hero-title {
         font-size: 3rem;
     }
@@ -1041,3 +1035,22 @@ body::after {
 .hg-research, .hg-research:hover, .hg-research text { text-decoration: none; }
 /* Anchored research cards (linked from the home graphic) land below the fixed navbar */
 .card[id] { scroll-margin-top: 110px; }
+
+/* ---------- Navbar: switch to the menu button below 980px ---------- */
+/* The full link row needs ~960px; below that it squeezed the logo onto two
+   lines and pushed Contact off-screen on tablets. */
+.nav-container .logo { flex-shrink: 0; white-space: nowrap; }
+.nav-container { position: relative; }
+@media (max-width: 980px) {
+    .mobile-menu-btn { display: block; }
+    .nav-links { display: none; }
+    .nav-links.open {
+        display: flex; flex-direction: column; align-items: flex-start; gap: 18px;
+        position: absolute; top: 100%; left: 0; right: 0;
+        padding: 20px 24px;
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--glass-border);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+}

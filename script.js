@@ -35,44 +35,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Mobile menu toggle (simple implementation)
+    // Mobile/tablet menu toggle (layout lives in style.css under .nav-links.open)
     const mobileBtn = document.querySelector('.mobile-menu-btn');
     const navLinks = document.querySelector('.nav-links');
 
     if (mobileBtn && navLinks) {
-        mobileBtn.addEventListener('click', () => {
-            if (navLinks.style.display === 'flex') {
-                navLinks.style.display = 'none';
-            } else {
-                navLinks.style.display = 'flex';
-                navLinks.style.flexDirection = 'column';
-                navLinks.style.alignItems = 'flex-start';
-                navLinks.style.gap = '18px';
-                navLinks.style.position = 'absolute';
-                navLinks.style.top = '100%';
-                navLinks.style.left = '0';
-                navLinks.style.right = '0';
-                navLinks.style.background = 'rgba(255, 255, 255, 0.97)';
-                navLinks.style.padding = '20px 24px';
-                navLinks.style.backdropFilter = 'blur(16px)';
-                navLinks.style.borderBottom = '1px solid var(--glass-border)';
-                navLinks.style.boxShadow = '0 12px 30px rgba(0, 0, 0, 0.08)';
-            }
-        });
+        mobileBtn.setAttribute('aria-label', 'Menu');
+        mobileBtn.setAttribute('aria-expanded', 'false');
+        const setOpen = (open) => {
+            navLinks.classList.toggle('open', open);
+            mobileBtn.setAttribute('aria-expanded', String(open));
+        };
+        mobileBtn.addEventListener('click', () => setOpen(!navLinks.classList.contains('open')));
+        navLinks.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+        window.addEventListener('resize', () => { if (window.innerWidth > 980) setOpen(false); });
     }
-
-    // Reset mobile menu on resize
-    window.addEventListener('resize', () => {
-        if (window.innerWidth > 768 && navLinks) {
-            navLinks.style.display = 'flex';
-            navLinks.style.flexDirection = 'row';
-            navLinks.style.position = 'static';
-            navLinks.style.background = 'transparent';
-            navLinks.style.padding = '0';
-            navLinks.style.backdropFilter = 'none';
-            navLinks.style.borderBottom = 'none';
-        } else if (window.innerWidth <= 768 && navLinks) {
-            navLinks.style.display = 'none';
-        }
-    });
 });

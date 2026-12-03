@@ -1038,3 +1038,4 @@ body::after {
 .hg-node.hg-on .hg-icon { color: #0891b2; }
 .hg-node:focus-visible .hg-disc, .hg-node:focus-visible .hg-chip { stroke-width: 4; }
 @media (max-width: 600px) { .hg-caption { font-size: 13px; min-height: 0; } }
+.hg-research, .hg-research:hover, .hg-research text { text-decoration: none; }

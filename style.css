@@ -1026,7 +1026,7 @@ body::after {
 .hg-label { fill: #334155; pointer-events: none; }
 .hg-label-app { font-size: 22px; font-weight: 600; }
 .hg-label-research { fill: #0f172a; font-family: var(--font-heading); font-weight: 700; }
-.hg-caption { margin-top: 8px; min-height: 3em; max-width: 460px; text-align: center; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+.hg-caption { margin-top: 20px; min-height: 3em; max-width: 460px; text-align: center; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
 @media (prefers-reduced-motion: no-preference) {
     .hg-core-ring { transform-box: fill-box; transform-origin: center; animation: hg-spin 40s linear infinite; }
 }

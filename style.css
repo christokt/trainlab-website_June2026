@@ -1039,3 +1039,5 @@ body::after {
 .hg-node:focus-visible .hg-disc, .hg-node:focus-visible .hg-chip { stroke-width: 4; }
 @media (max-width: 600px) { .hg-caption { font-size: 13px; min-height: 0; } }
 .hg-research, .hg-research:hover, .hg-research text { text-decoration: none; }
+/* Anchored research cards (linked from the home graphic) land below the fixed navbar */
+.card[id] { scroll-margin-top: 110px; }

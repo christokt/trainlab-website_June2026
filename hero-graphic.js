@@ -21,13 +21,13 @@
           desc: 'Semantic communication: send meaning and task-relevant information, not just raw bits.' },
         { id: 'foundation', label: ['Foundation', 'Models'], icon: 'Brain', angle: 45,
           desc: 'Foundation models for networks: large-scale AI that reasons about, controls and adapts the network.' },
-        { id: 'isac', label: ['Sensing &', 'Communication'], icon: 'Radar', angle: 135,
-          desc: 'Integrated sensing and communication: one wireless system that senses, communicates, computes and controls.' },
+        { id: 'isac', label: ['Sensing,', 'Communication', '& Reasoning'], icon: 'Radar', angle: 135,
+          desc: 'Sensing, communication and reasoning: wireless systems that perceive their environment, share what matters and reason about it to act.' },
         { id: 'math', label: ['Trustworthy', 'AI Theory'], icon: 'Sigma', angle: 225,
           desc: 'Mathematical foundations of AI: causal reasoning, Bayesian inference and game theory for AI you can trust.' },
     ];
     const areaName = { semantic: 'semantic communication', foundation: 'foundation models',
-        isac: 'integrated sensing and communication', math: 'trustworthy AI theory' };
+        isac: 'sensing, communication and reasoning', math: 'trustworthy AI theory' };
 
     const apps = [
         { label: 'XR & Holograms', icon: 'Glasses', angle: -75, link: 'semantic' },
@@ -88,7 +88,7 @@
         el('title', { id: 'hg-title' }, svg).textContent = 'TRAIN Lab research map';
         el('desc', { id: 'hg-desc' }, svg).textContent =
             'An AI-native network at the centre connects four research areas (semantic communication, foundation models, ' +
-            'integrated sensing and communication, and trustworthy AI theory) to applications: XR and holograms, ' +
+            'sensing, communication and reasoning, and trustworthy AI theory) to applications: XR and holograms, ' +
             'edge and cloud, AI-RAN, robotics, vehicles, UAV swarms, IoT sensors and digital twins.';
 
         const defs = el('defs', {}, svg);
@@ -171,8 +171,10 @@
             const p = rPos[r.id];
             const a = el('a', { href: 'research.html#' + r.id, class: 'hg-node hg-research',
                 'aria-label': r.label.join(' ') + ' (research area)' }, nodeLayer);
-            const x0 = p.x - L.chipW / 2, y0 = p.y - L.chipH / 2;
-            el('rect', { x: x0, y: y0, width: L.chipW, height: L.chipH, rx: L.chipH / 2, class: 'hg-chip' }, a);
+            const lh = L.chipFont * 1.18;
+            const chipH = L.chipH + Math.max(0, r.label.length - 2) * lh; // grows for 3-line labels
+            const x0 = p.x - L.chipW / 2, y0 = p.y - chipH / 2;
+            el('rect', { x: x0, y: y0, width: L.chipW, height: chipH, rx: L.chipH / 2, class: 'hg-chip' }, a);
             let tx = p.x, anchor = 'middle';
             if (L.withIcon) {
                 const bx = x0 + L.chipH / 2;
@@ -180,8 +182,7 @@
                 icon(r.icon, bx, p.y, 26, a);
                 tx = bx + L.chipH / 2 - 9 + 12; anchor = 'start';
             }
-            const lh = L.chipFont * 1.18;
-            const t = el('text', { x: tx, y: p.y - lh / 2 + L.chipFont * 0.36, 'text-anchor': anchor,
+            const t = el('text', { x: tx, y: p.y - (r.label.length - 1) * lh / 2 + L.chipFont * 0.36, 'text-anchor': anchor,
                 class: 'hg-label hg-label-research', style: `font-size:${L.chipFont}px` }, a);
             r.label.forEach((ln, i) => {
                 el('tspan', { x: tx, dy: i === 0 ? 0 : lh }, t).textContent = ln;

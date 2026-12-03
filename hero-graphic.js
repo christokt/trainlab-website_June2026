@@ -3,14 +3,18 @@
 // Packets flow along the links; on Semantic Communication links a bulky
 // "raw bits" block shrinks into a small "meaning" token as it travels.
 // Plain SVG + JS, no extra libraries. Icons come from lucide's icon data.
+//
+// Layout rule: no text ever sits on a line, ring, circle or box. Research
+// labels live inside their own pill; application labels sit outside the
+// outer ring, in clear space. On narrow screens a compact layout is used
+// (text-only pills, application names shown in the caption on tap).
 (function () {
     const host = document.getElementById('hero-graphic');
     if (!host) return;
 
     const NS = 'http://www.w3.org/2000/svg';
-    const W = 820, H = 720, CX = 410, CY = 360;
-    const R_IN = 132, R_OUT = 262;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const touch = window.matchMedia('(hover: none)').matches;
 
     const research = [
         { id: 'semantic', label: ['Semantic', 'Communication'], icon: 'MessageSquareText', angle: -45,
@@ -19,22 +23,31 @@
           desc: 'Foundation models for networks: large-scale AI that reasons about, controls and adapts the network.' },
         { id: 'isac', label: ['Sensing &', 'Communication'], icon: 'Radar', angle: 135,
           desc: 'Integrated sensing and communication: one wireless system that senses, communicates, computes and controls.' },
-        { id: 'math', label: ['Math of', 'Trustworthy AI'], icon: 'Sigma', angle: 225,
+        { id: 'math', label: ['Trustworthy', 'AI Theory'], icon: 'Sigma', angle: 225,
           desc: 'Mathematical foundations of AI: causal reasoning, Bayesian inference and game theory for AI you can trust.' },
     ];
+    const areaName = { semantic: 'semantic communication', foundation: 'foundation models',
+        isac: 'integrated sensing and communication', math: 'trustworthy AI theory' };
 
     const apps = [
-        { label: 'XR & holograms', icon: 'Glasses', angle: -67.5, link: 'semantic' },
-        { label: 'Edge & cloud', icon: 'Cloud', angle: -22.5, link: 'semantic' },
-        { label: 'AI-RAN', icon: 'RadioTower', angle: 22.5, link: 'foundation' },
-        { label: 'Robotics', icon: 'Bot', angle: 67.5, link: 'foundation' },
-        { label: 'Vehicles', icon: 'Car', angle: 112.5, link: 'isac' },
-        { label: 'UAV swarms', icon: 'Drone', angle: 157.5, link: 'isac' },
-        { label: 'IoT sensors', icon: 'Cpu', angle: 202.5, link: 'math' },
-        { label: 'Digital twins', icon: 'Boxes', angle: 247.5, link: 'math' },
+        { label: 'XR & Holograms', icon: 'Glasses', angle: -75, link: 'semantic' },
+        { label: 'Edge & Cloud', icon: 'Cloud', angle: -15, link: 'semantic' },
+        { label: 'AI-RAN', icon: 'RadioTower', angle: 15, link: 'foundation' },
+        { label: 'Robotics', icon: 'Bot', angle: 75, link: 'foundation' },
+        { label: 'Vehicles', icon: 'Car', angle: 105, link: 'isac' },
+        { label: 'UAV Swarms', icon: 'Drone', angle: 165, link: 'isac' },
+        { label: 'IoT Sensors', icon: 'Cpu', angle: 195, link: 'math' },
+        { label: 'Digital Twins', icon: 'Boxes', angle: 255, link: 'math' },
     ];
-    // Extra cross-links (dashed) so each area also reaches the next sector round
+    // Extra (dashed) links so each area also reaches the next sector round
     const extra = [[1, 'foundation'], [3, 'isac'], [5, 'math'], [7, 'semantic']];
+
+    const LAYOUTS = {
+        full: { W: 1120, H: 850, CX: 560, CY: 425, R_IN: 200, R_OUT: 340,
+                chipW: 252, chipH: 72, chipFont: 21, withIcon: true, appR: 32, appLabels: true },
+        compact: { W: 720, H: 720, CX: 360, CY: 360, R_IN: 175, R_OUT: 315,
+                   chipW: 212, chipH: 72, chipFont: 23, withIcon: false, appR: 34, appLabels: false },
+    };
 
     const el = (tag, attrs, parent) => {
         const n = document.createElementNS(NS, tag);
@@ -42,161 +55,173 @@
         if (parent) parent.appendChild(n);
         return n;
     };
-    const pos = (r, deg) => {
-        const a = deg * Math.PI / 180;
-        return { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) };
-    };
     const icon = (name, x, y, size, parent) => {
         const data = window.lucide && window.lucide.icons && window.lucide.icons[name];
         const s = size / 24;
         const g = el('g', { transform: `translate(${x - size / 2} ${y - size / 2}) scale(${s})`,
-            fill: 'none', stroke: 'currentColor', 'stroke-width': 2 / s * 0.9,
+            fill: 'none', stroke: 'currentColor', 'stroke-width': 1.9,
             'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'hg-icon' }, parent);
         if (Array.isArray(data)) data.forEach(([tag, a]) => el(tag, a, g));
         else el('circle', { cx: 12, cy: 12, r: 4 }, g);
         return g;
     };
 
-    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'hg-svg', role: 'img',
-        'aria-labelledby': 'hg-title hg-desc' });
-    el('title', { id: 'hg-title' }, svg).textContent = 'TRAIN Lab research map';
-    el('desc', { id: 'hg-desc' }, svg).textContent =
-        'An AI-native network at the centre connects four research areas (semantic communication, foundation models, ' +
-        'integrated sensing and communication, and the mathematics of trustworthy AI) to applications: AI-RAN, XR and holograms, ' +
-        'edge and cloud, robotics, vehicles, UAV swarms, IoT sensors and digital twins.';
-
-    const defs = el('defs', {}, svg);
-    const glow = el('radialGradient', { id: 'hg-glow' }, defs);
-    el('stop', { offset: '0%', 'stop-color': '#06b6d4', 'stop-opacity': 0.28 }, glow);
-    el('stop', { offset: '60%', 'stop-color': '#06b6d4', 'stop-opacity': 0.07 }, glow);
-    el('stop', { offset: '100%', 'stop-color': '#06b6d4', 'stop-opacity': 0 }, glow);
-    const clip = el('clipPath', { id: 'hg-core-clip' }, defs);
-    el('circle', { cx: CX, cy: CY, r: 48 }, clip);
-
-    // Background: glow, rings, outer polygon
-    el('circle', { cx: CX, cy: CY, r: R_OUT + 20, fill: 'url(#hg-glow)' }, svg);
-    el('circle', { cx: CX, cy: CY, r: R_IN, class: 'hg-ring' }, svg);
-    el('circle', { cx: CX, cy: CY, r: (R_IN + R_OUT) / 2, class: 'hg-ring hg-ring-dots' }, svg);
-    el('circle', { cx: CX, cy: CY, r: R_OUT, class: 'hg-ring hg-ring-faint' }, svg);
-    const wave = el('circle', { cx: CX, cy: CY, r: 70, class: 'hg-wave' }, svg);
-    const wave2 = el('circle', { cx: CX, cy: CY, r: 70, class: 'hg-wave hg-wave-2' }, svg);
-    if (reduceMotion) { wave.remove(); wave2.remove(); }
-
-    const linkLayer = el('g', {}, svg);
-    const packetLayer = el('g', {}, svg);
-    const nodeLayer = el('g', {}, svg);
-
-    const links = []; // {a:{x,y}, b:{x,y}, path, semantic, keys:[...]}
-    const addLink = (a, b, cls, semantic, keys) => {
-        const p = el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: 'hg-link ' + cls }, linkLayer);
-        const l = { a, b, el: p, semantic, keys };
-        links.push(l);
-        return l;
-    };
-
-    const core = { x: CX, y: CY };
-    const rPos = {};
-    research.forEach(r => { rPos[r.id] = pos(R_IN, r.angle); });
-    research.forEach(r => addLink(core, rPos[r.id], 'hg-link-core', r.id === 'semantic', ['core', r.id]));
-
-    const aPos = apps.map(a => pos(R_OUT, a.angle));
-    apps.forEach((a, i) => addLink(rPos[a.link], aPos[i], 'hg-link-app', a.link === 'semantic', [a.link, 'app' + i]));
-    extra.forEach(([i, id]) => addLink(rPos[id], aPos[i], 'hg-link-app hg-link-extra', id === 'semantic', [id, 'app' + i]));
-    // Outer ring of applications (neighbour to neighbour)
-    aPos.forEach((p, i) => {
-        const q = aPos[(i + 1) % aPos.length];
-        addLink(p, q, 'hg-link-mesh', false, ['app' + i, 'app' + ((i + 1) % aPos.length)]);
-    });
-
-    // Caption below the graphic (also the hover description)
     const caption = document.createElement('p');
     caption.className = 'hg-caption';
     caption.setAttribute('aria-live', 'polite');
-    const touch = window.matchMedia('(hover: none)').matches;
-    const defaultCaption = touch ? 'Tap a research area to learn more.'
+    const defaultCaption = touch ? 'Tap an icon to see what it is. Tap a research area to learn more.'
         : 'Hover over a node to explore. Click a research area to learn more.';
-    caption.textContent = defaultCaption;
 
-    const highlight = (key, text) => {
-        svg.classList.toggle('hg-focus', !!key);
-        links.forEach(l => l.el.classList.toggle('hg-on', !!key && l.keys.includes(key)));
-        nodes.forEach(n => n.g.classList.toggle('hg-on', !!key && (n.key === key ||
-            links.some(l => l.keys.includes(key) && l.keys.includes(n.key)))));
-        caption.textContent = text || defaultCaption;
-    };
+    let state = null; // { svg, links, packetLayer, mode }
+    const packets = [];
 
-    const nodes = [];
-    const label = (lines, x, y, cls, parent) => {
-        const t = el('text', { x, y, class: 'hg-label ' + cls, 'text-anchor': 'middle' }, parent);
-        lines.forEach((ln, i) => el('tspan', { x, dy: i === 0 ? 0 : '1.15em' }, t).textContent = ln);
-        return t;
-    };
+    function build(mode) {
+        const L = LAYOUTS[mode];
+        const { W, H, CX, CY, R_IN, R_OUT } = L;
+        const pos = (r, deg) => {
+            const a = deg * Math.PI / 180;
+            return { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) };
+        };
 
-    // Applications (outer ring)
-    apps.forEach((a, i) => {
-        const p = aPos[i];
-        const g = el('g', { class: 'hg-node hg-app', tabindex: 0,
-            'aria-label': a.label }, nodeLayer);
-        el('circle', { cx: p.x, cy: p.y, r: 27, class: 'hg-disc' }, g);
-        icon(a.icon, p.x, p.y, 24, g);
-        // Side nodes: label beside the node; top/bottom nodes: above/below it
-        const c = Math.cos(a.angle * Math.PI / 180), sn = Math.sin(a.angle * Math.PI / 180);
-        const t = Math.abs(c) > 0.6
-            ? label([a.label], p.x + (c > 0 ? 38 : -38), p.y + 5, 'hg-label-app', g)
-            : label([a.label], p.x, sn > 0 ? p.y + 50 : p.y - 40, 'hg-label-app', g);
-        if (Math.abs(c) > 0.6) { t.setAttribute('text-anchor', c > 0 ? 'start' : 'end');
-            t.querySelector('tspan').setAttribute('x', p.x + (c > 0 ? 38 : -38)); }
-        const text = `${a.label}: an application of ${research.find(r => r.id === a.link).label.join(' ').replace('& ', 'and ')}.`;
-        g.addEventListener('mouseenter', () => highlight('app' + i, text));
-        g.addEventListener('focus', () => highlight('app' + i, text));
-        g.addEventListener('mouseleave', () => highlight(null));
-        g.addEventListener('blur', () => highlight(null));
-        nodes.push({ g, key: 'app' + i });
-    });
+        const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'hg-svg hg-' + mode, role: 'img',
+            'aria-labelledby': 'hg-title hg-desc' });
+        el('title', { id: 'hg-title' }, svg).textContent = 'TRAIN Lab research map';
+        el('desc', { id: 'hg-desc' }, svg).textContent =
+            'An AI-native network at the centre connects four research areas (semantic communication, foundation models, ' +
+            'integrated sensing and communication, and trustworthy AI theory) to applications: XR and holograms, ' +
+            'edge and cloud, AI-RAN, robotics, vehicles, UAV swarms, IoT sensors and digital twins.';
 
-    // Research areas (inner ring) are links to the Research page
-    research.forEach(r => {
-        const p = rPos[r.id];
-        const a = el('a', { href: 'research.html#' + r.id, class: 'hg-node hg-research',
-            'aria-label': r.label.join(' ') + ' (research area)' }, nodeLayer);
-        el('circle', { cx: p.x, cy: p.y, r: 38, class: 'hg-halo' }, a);
-        el('circle', { cx: p.x, cy: p.y, r: 31, class: 'hg-disc' }, a);
-        icon(r.icon, p.x, p.y, 26, a);
-        const lp = pos(R_IN + 64, r.angle);
-        label(r.label, lp.x, lp.y - 4, 'hg-label-research', a);
-        a.addEventListener('mouseenter', () => highlight(r.id, r.desc));
-        a.addEventListener('focus', () => highlight(r.id, r.desc));
-        a.addEventListener('mouseleave', () => highlight(null));
-        a.addEventListener('blur', () => highlight(null));
-        nodes.push({ g: a, key: r.id });
-    });
+        const defs = el('defs', {}, svg);
+        const glow = el('radialGradient', { id: 'hg-glow' }, defs);
+        el('stop', { offset: '0%', 'stop-color': '#06b6d4', 'stop-opacity': 0.22 }, glow);
+        el('stop', { offset: '65%', 'stop-color': '#06b6d4', 'stop-opacity': 0.06 }, glow);
+        el('stop', { offset: '100%', 'stop-color': '#06b6d4', 'stop-opacity': 0 }, glow);
+        const clip = el('clipPath', { id: 'hg-core-clip' }, defs);
+        el('circle', { cx: CX, cy: CY, r: 50 }, clip);
 
-    // Core: TRAIN mark on a white disc
-    const coreG = el('g', { class: 'hg-node hg-core' }, nodeLayer);
-    el('circle', { cx: CX, cy: CY, r: 60, class: 'hg-core-ring' }, coreG);
-    el('circle', { cx: CX, cy: CY, r: 50, class: 'hg-core-disc' }, coreG);
-    el('image', { href: 'assets/logo_mark.png', x: CX - 38, y: CY - 38, width: 76, height: 76,
-        'clip-path': 'url(#hg-core-clip)', preserveAspectRatio: 'xMidYMid meet' }, coreG);
-    const coreText = 'TRAIN Lab: an AI-native network core linking our four research areas to real-world systems.';
-    coreG.addEventListener('mouseenter', () => highlight('core', coreText));
-    coreG.addEventListener('mouseleave', () => highlight(null));
-    nodes.push({ g: coreG, key: 'core' });
+        el('circle', { cx: CX, cy: CY, r: R_OUT, fill: 'url(#hg-glow)' }, svg);
+        el('circle', { cx: CX, cy: CY, r: R_IN, class: 'hg-ring' }, svg);
+        el('circle', { cx: CX, cy: CY, r: R_OUT, class: 'hg-ring hg-ring-faint' }, svg);
+        if (!reduceMotion) {
+            el('circle', { cx: CX, cy: CY, r: 72, class: 'hg-wave' }, svg);
+            el('circle', { cx: CX, cy: CY, r: 72, class: 'hg-wave hg-wave-2' }, svg);
+        }
 
-    host.appendChild(svg);
-    host.appendChild(caption);
+        const linkLayer = el('g', {}, svg);
+        const packetLayer = el('g', {}, svg);
+        const nodeLayer = el('g', {}, svg);
+
+        const links = [];
+        const addLink = (a, b, cls, semantic, keys) => {
+            const line = el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: 'hg-link ' + cls }, linkLayer);
+            links.push({ a, b, el: line, semantic, keys, mesh: cls.includes('mesh') });
+        };
+
+        const core = { x: CX, y: CY };
+        const rPos = {};
+        research.forEach(r => { rPos[r.id] = pos(R_IN, r.angle); });
+        research.forEach(r => addLink(core, rPos[r.id], 'hg-link-core', r.id === 'semantic', ['core', r.id]));
+        const aPos = apps.map(a => pos(R_OUT, a.angle));
+        apps.forEach((a, i) => addLink(rPos[a.link], aPos[i], 'hg-link-app', a.link === 'semantic', [a.link, 'app' + i]));
+        extra.forEach(([i, id]) => addLink(rPos[id], aPos[i], 'hg-link-app hg-link-extra', id === 'semantic', [id, 'app' + i]));
+        aPos.forEach((p, i) => {
+            const j = (i + 1) % aPos.length;
+            addLink(p, aPos[j], 'hg-link-mesh', false, ['app' + i, 'app' + j]);
+        });
+
+        const nodes = [];
+        const highlight = (key, text) => {
+            svg.classList.toggle('hg-focus', !!key);
+            links.forEach(l => l.el.classList.toggle('hg-on', !!key && l.keys.includes(key)));
+            nodes.forEach(n => n.g.classList.toggle('hg-on', !!key && (n.key === key ||
+                links.some(l => l.keys.includes(key) && l.keys.includes(n.key)))));
+            caption.textContent = text || defaultCaption;
+        };
+        const bindHover = (g, key, text) => {
+            g.addEventListener('mouseenter', () => highlight(key, text));
+            g.addEventListener('focus', () => highlight(key, text));
+            g.addEventListener('mouseleave', () => highlight(null));
+            g.addEventListener('blur', () => highlight(null));
+            nodes.push({ g, key });
+        };
+
+        // Applications (outer ring); labels sit outside the ring in clear space
+        apps.forEach((a, i) => {
+            const p = aPos[i];
+            const text = `${a.label}: an application area for our work on ${areaName[a.link]}.`;
+            const g = el('g', { class: 'hg-node hg-app', tabindex: 0, role: 'button', 'aria-label': a.label }, nodeLayer);
+            el('circle', { cx: p.x, cy: p.y, r: L.appR, class: 'hg-disc' }, g);
+            icon(a.icon, p.x, p.y, L.appR * 0.9, g);
+            if (L.appLabels) {
+                const c = Math.cos(a.angle * Math.PI / 180), s = Math.sin(a.angle * Math.PI / 180);
+                const side = Math.abs(c) > 0.6;
+                const gap = L.appR + 14;
+                const t = el('text', {
+                    x: side ? p.x + Math.sign(c) * gap : p.x,
+                    y: side ? p.y + 6 : (s > 0 ? p.y + gap + 16 : p.y - gap),
+                    'text-anchor': side ? (c > 0 ? 'start' : 'end') : 'middle',
+                    class: 'hg-label hg-label-app' }, g);
+                t.textContent = a.label;
+            }
+            bindHover(g, 'app' + i, text);
+        });
+
+        // Research areas: pills with the label inside; each links to the Research page
+        research.forEach(r => {
+            const p = rPos[r.id];
+            const a = el('a', { href: 'research.html#' + r.id, class: 'hg-node hg-research',
+                'aria-label': r.label.join(' ') + ' (research area)' }, nodeLayer);
+            const x0 = p.x - L.chipW / 2, y0 = p.y - L.chipH / 2;
+            el('rect', { x: x0, y: y0, width: L.chipW, height: L.chipH, rx: L.chipH / 2, class: 'hg-chip' }, a);
+            let tx = p.x, anchor = 'middle';
+            if (L.withIcon) {
+                const bx = x0 + L.chipH / 2;
+                el('circle', { cx: bx, cy: p.y, r: L.chipH / 2 - 9, class: 'hg-badge' }, a);
+                icon(r.icon, bx, p.y, 26, a);
+                tx = bx + L.chipH / 2 - 9 + 12; anchor = 'start';
+            }
+            const lh = L.chipFont * 1.18;
+            const t = el('text', { x: tx, y: p.y - lh / 2 + L.chipFont * 0.36, 'text-anchor': anchor,
+                class: 'hg-label hg-label-research', style: `font-size:${L.chipFont}px` }, a);
+            r.label.forEach((ln, i) => {
+                el('tspan', { x: tx, dy: i === 0 ? 0 : lh }, t).textContent = ln;
+            });
+            bindHover(a, r.id, r.desc);
+        });
+
+        // Core: TRAIN mark on a white disc
+        const coreG = el('g', { class: 'hg-node hg-core' }, nodeLayer);
+        el('circle', { cx: CX, cy: CY, r: 64, class: 'hg-core-ring' }, coreG);
+        el('circle', { cx: CX, cy: CY, r: 54, class: 'hg-core-disc' }, coreG);
+        el('image', { href: 'assets/logo_mark.png', x: CX - 40, y: CY - 40, width: 80, height: 80,
+            'clip-path': 'url(#hg-core-clip)', preserveAspectRatio: 'xMidYMid meet' }, coreG);
+        bindHover(coreG, 'core', 'TRAIN Lab: an AI-native network core linking our four research areas to real-world systems.');
+
+        caption.textContent = defaultCaption;
+        host.replaceChildren(svg, caption);
+        return { svg, links, packetLayer, mode };
+    }
+
+    const modeFor = () => (host.clientWidth && host.clientWidth < 520 ? 'compact' : 'full');
+    state = build(modeFor());
+    if ('ResizeObserver' in window) {
+        new ResizeObserver(() => {
+            const m = modeFor();
+            if (m !== state.mode) { packets.length = 0; state = build(m); }
+        }).observe(host);
+    }
 
     if (reduceMotion) return;
 
-    // Packets: travel along a random link, alternating direction
-    const packets = [];
+    // Packets travel along a random link in either direction
     const spawn = () => {
+        const links = state.links;
         const l = links[Math.floor(Math.random() * links.length)];
-        if (l.el.classList.contains('hg-link-mesh') && Math.random() < 0.6) return;
-        const fwd = Math.random() < 0.5;
+        if (l.mesh && Math.random() < 0.6) return;
         const shape = l.semantic
-            ? el('rect', { class: 'hg-packet hg-packet-sem', rx: 2 }, packetLayer)
-            : el('circle', { class: 'hg-packet', r: 3.6 }, packetLayer);
-        packets.push({ l, fwd, t: 0, speed: 0.0045 + Math.random() * 0.004, shape });
+            ? el('rect', { class: 'hg-packet hg-packet-sem' }, state.packetLayer)
+            : el('circle', { class: 'hg-packet', r: 4 }, state.packetLayer);
+        packets.push({ l, fwd: Math.random() < 0.5, t: 0, speed: 0.0045 + Math.random() * 0.004, shape });
     };
 
     let raf = null, last = 0, acc = 0;
@@ -208,14 +233,12 @@
         for (let i = packets.length - 1; i >= 0; i--) {
             const p = packets[i];
             p.t += p.speed * dt / 16;
-            if (p.t >= 1) { p.shape.remove(); packets.splice(i, 1); continue; }
+            if (p.t >= 1 || !p.shape.isConnected) { p.shape.remove(); packets.splice(i, 1); continue; }
             const s = p.fwd ? p.l.a : p.l.b, e = p.fwd ? p.l.b : p.l.a;
             const x = s.x + (e.x - s.x) * p.t, y = s.y + (e.y - s.y) * p.t;
-            const fade = Math.min(1, p.t * 6, (1 - p.t) * 6);
-            p.shape.setAttribute('opacity', fade);
+            p.shape.setAttribute('opacity', Math.min(1, p.t * 6, (1 - p.t) * 6));
             if (p.l.semantic) {
-                // raw bits (big block) -> semantic token (small dot)
-                const size = 15 - 10 * p.t;
+                const size = 15 - 10 * p.t; // raw bits (big block) -> meaning token (small dot)
                 p.shape.setAttribute('x', x - size / 2);
                 p.shape.setAttribute('y', y - size / 2);
                 p.shape.setAttribute('width', size);

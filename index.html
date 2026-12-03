@@ -30,7 +30,7 @@
     
     <div id="navbar-placeholder"></div>
     
-    <header class="hero reveal"><canvas class="hero-net" aria-hidden="true"></canvas><div class="wrap hero-inner" style="grid-template-columns: 1.1fr 0.9fr; gap: 40px;">
+    <header class="hero reveal"><canvas class="hero-net" aria-hidden="true"></canvas><div class="wrap hero-inner" style="grid-template-columns: 1.2fr 0.8fr; gap: 32px;">
     <!-- LEFT SIDE: ANIMATED RESEARCH MAP (drawn by hero-graphic.js) -->
     <div class="hero-graphic" id="hero-graphic">
         <noscript><img src="assets/logo_mark.png" alt="TRAIN Lab Logo" style="width: 100%; max-width: 420px; height: auto;"></noscript>
@@ -126,7 +126,8 @@
         const hero = canvas.parentElement;
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const palette = ['#06b6d4', '#0891b2', '#6366f1', '#d946ef', '#f59e0b', '#10b981'];
-        let W = 0, H = 0, parts = [], raf = null;
+        let W = 0, H = 0, parts = [], raf = null, hole = null;
+        const graphic = document.getElementById('hero-graphic');
 
         const rgba = (hex, a) => {
             const n = parseInt(hex.slice(1), 16);
@@ -175,6 +176,21 @@
                     if (p.x < 0 || p.x > W) p.vx *= -1;
                     if (p.y < 0 || p.y > H) p.vy *= -1;
                 }
+            }
+            // Keep the research-map graphic clear of background dots
+            if (graphic) {
+                const hr = hero.getBoundingClientRect(), gr = graphic.getBoundingClientRect();
+                hole = { x: gr.left - hr.left + gr.width / 2, y: gr.top - hr.top + gr.height / 2,
+                         r: Math.max(gr.width, gr.height) * 0.62 };
+            }
+            if (hole && hole.r > 0) {
+                const g = ctx.createRadialGradient(hole.x, hole.y, hole.r * 0.7, hole.x, hole.y, hole.r);
+                g.addColorStop(0, 'rgba(0,0,0,1)');
+                g.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.fillStyle = g;
+                ctx.fillRect(hole.x - hole.r, hole.y - hole.r, hole.r * 2, hole.r * 2);
+                ctx.globalCompositeOperation = 'source-over';
             }
             if (!reduce) raf = requestAnimationFrame(draw);
         }

@@ -19,24 +19,26 @@
     const research = [
         { id: 'semantic', label: ['Semantic', 'Communication'], icon: 'MessageSquareText', angle: -45,
           desc: 'Semantic communication: send meaning and task-relevant information, not just raw bits.' },
-        { id: 'foundation', label: ['Network', 'World Models'], icon: 'Brain', angle: 45,
-          desc: 'Network world models: foundation-scale AI that learns how networks and the physical world behave, so systems can predict, plan and act.' },
+        { id: 'foundation', label: ['Networked', 'World Models'], icon: 'Brain', angle: 45,
+          desc: 'Networked world models: foundation-scale AI that learns how networks and the physical world behave, so systems can predict, plan and act.' },
         { id: 'isac', label: ['Sensing,', 'Communication', '& Reasoning'], icon: 'Radar', angle: 135,
           desc: 'Sensing, communication and reasoning: wireless systems that perceive their environment, share what matters and reason about it to act.' },
         { id: 'math', label: ['Trustworthy', 'AI Theory'], icon: 'Sigma', angle: 225,
           desc: 'Mathematical foundations of AI: causal reasoning, Bayesian inference and game theory for AI you can trust.' },
     ];
-    const areaName = { semantic: 'semantic communication', foundation: 'network world models',
+    const areaName = { semantic: 'semantic communication', foundation: 'networked world models',
         isac: 'sensing, communication and reasoning', math: 'trustworthy AI theory' };
 
     const apps = [
         { label: 'XR & Holograms', icon: 'Glasses', angle: -75, link: 'semantic' },
         { label: 'Edge & Cloud', icon: 'Cloud', angle: -15, link: 'semantic' },
         { label: 'AI-RAN', icon: 'RadioTower', angle: 15, link: 'foundation' },
-        { label: 'Robotics', icon: 'Bot', angle: 75, link: 'foundation' },
+        { label: 'Physical AI', icon: 'Bot', angle: 75, link: 'foundation',
+          desc: 'Physical AI: robots and machines that sense, reason and act in the real world, coordinated over the network.' },
         { label: 'Vehicles', icon: 'Car', angle: 105, link: 'isac' },
         { label: 'UAV Swarms', icon: 'Drone', angle: 165, link: 'isac' },
-        { label: 'IoT Sensors', icon: 'Cpu', angle: 195, link: 'math' },
+        { label: 'Agentic Science', icon: 'FlaskConical', angle: 195, link: 'math',
+          desc: 'Agentic scientific discovery: AI agents that form hypotheses, run experiments and reason causally about the results.' },
         { label: 'Digital Twins', icon: 'Boxes', angle: 255, link: 'math' },
     ];
     // Extra (dashed) links so each area also reaches the next sector round
@@ -87,9 +89,9 @@
             'aria-labelledby': 'hg-title hg-desc' });
         el('title', { id: 'hg-title' }, svg).textContent = 'TRAIN Lab research map';
         el('desc', { id: 'hg-desc' }, svg).textContent =
-            'An AI-native network at the centre connects four research areas (semantic communication, network world models, ' +
+            'An AI-native network at the centre connects four research areas (semantic communication, networked world models, ' +
             'sensing, communication and reasoning, and trustworthy AI theory) to applications: XR and holograms, ' +
-            'edge and cloud, AI-RAN, robotics, vehicles, UAV swarms, IoT sensors and digital twins.';
+            'edge and cloud, AI-RAN, physical AI, vehicles, UAV swarms, agentic science and digital twins.';
 
         const defs = el('defs', {}, svg);
         const glow = el('radialGradient', { id: 'hg-glow' }, defs);
@@ -148,7 +150,7 @@
         // Applications (outer ring); labels sit outside the ring in clear space
         apps.forEach((a, i) => {
             const p = aPos[i];
-            const text = `${a.label}: an application area for our work on ${areaName[a.link]}.`;
+            const text = a.desc || `${a.label}: an application area for our work on ${areaName[a.link]}.`;
             const g = el('g', { class: 'hg-node hg-app', tabindex: 0, role: 'button', 'aria-label': a.label }, nodeLayer);
             el('circle', { cx: p.x, cy: p.y, r: L.appR, class: 'hg-disc' }, g);
             icon(a.icon, p.x, p.y, L.appR * 0.9, g);

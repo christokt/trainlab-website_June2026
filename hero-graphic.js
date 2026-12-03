@@ -19,14 +19,14 @@
     const research = [
         { id: 'semantic', label: ['Semantic', 'Communication'], icon: 'MessageSquareText', angle: -45,
           desc: 'Semantic communication: send meaning and task-relevant information, not just raw bits.' },
-        { id: 'foundation', label: ['Foundation', 'Models'], icon: 'Brain', angle: 45,
-          desc: 'Foundation models for networks: large-scale AI that reasons about, controls and adapts the network.' },
+        { id: 'foundation', label: ['Network', 'World Models'], icon: 'Brain', angle: 45,
+          desc: 'Network world models: foundation-scale AI that learns how networks and the physical world behave, so systems can predict, plan and act.' },
         { id: 'isac', label: ['Sensing,', 'Communication', '& Reasoning'], icon: 'Radar', angle: 135,
           desc: 'Sensing, communication and reasoning: wireless systems that perceive their environment, share what matters and reason about it to act.' },
         { id: 'math', label: ['Trustworthy', 'AI Theory'], icon: 'Sigma', angle: 225,
           desc: 'Mathematical foundations of AI: causal reasoning, Bayesian inference and game theory for AI you can trust.' },
     ];
-    const areaName = { semantic: 'semantic communication', foundation: 'foundation models',
+    const areaName = { semantic: 'semantic communication', foundation: 'network world models',
         isac: 'sensing, communication and reasoning', math: 'trustworthy AI theory' };
 
     const apps = [
@@ -87,7 +87,7 @@
             'aria-labelledby': 'hg-title hg-desc' });
         el('title', { id: 'hg-title' }, svg).textContent = 'TRAIN Lab research map';
         el('desc', { id: 'hg-desc' }, svg).textContent =
-            'An AI-native network at the centre connects four research areas (semantic communication, foundation models, ' +
+            'An AI-native network at the centre connects four research areas (semantic communication, network world models, ' +
             'sensing, communication and reasoning, and trustworthy AI theory) to applications: XR and holograms, ' +
             'edge and cloud, AI-RAN, robotics, vehicles, UAV swarms, IoT sensors and digital twins.';
 

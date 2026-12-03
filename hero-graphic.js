@@ -35,7 +35,8 @@
         { label: 'AI-RAN', icon: 'RadioTower', angle: 15, link: 'foundation' },
         { label: 'Physical AI', icon: 'Bot', angle: 75, link: 'foundation',
           desc: 'Physical AI: robots and machines that sense, reason and act in the real world, coordinated over the network.' },
-        { label: 'Vehicles', icon: 'Car', angle: 105, link: 'isac' },
+        { label: 'Connected Autonomy', lines: ['Connected', 'Autonomy'], icon: 'Car', angle: 105, link: 'isac',
+          desc: 'Connected autonomy: self-driving vehicles that share what they sense over V2X links and reason together to drive safely.' },
         { label: 'UAV Swarms', icon: 'Drone', angle: 165, link: 'isac' },
         { label: 'Agentic Science', icon: 'FlaskConical', angle: 195, link: 'math',
           desc: 'Agentic scientific discovery: AI agents that form hypotheses, run experiments and reason causally about the results.' },
@@ -91,7 +92,7 @@
         el('desc', { id: 'hg-desc' }, svg).textContent =
             'An AI-native network at the centre connects four research areas (semantic communication, networked world models, ' +
             'sensing, communication and reasoning, and trustworthy AI theory) to applications: XR and holograms, ' +
-            'edge and cloud, AI-RAN, physical AI, vehicles, UAV swarms, agentic science and digital twins.';
+            'edge and cloud, AI-RAN, physical AI, connected autonomy, UAV swarms, agentic science and digital twins.';
 
         const defs = el('defs', {}, svg);
         const glow = el('radialGradient', { id: 'hg-glow' }, defs);
@@ -163,7 +164,13 @@
                     y: side ? p.y + 6 : (s > 0 ? p.y + gap + 16 : p.y - gap),
                     'text-anchor': side ? (c > 0 ? 'start' : 'end') : 'middle',
                     class: 'hg-label hg-label-app' }, g);
-                t.textContent = a.label;
+                // Multi-line labels stack away from the node (down below it, up above it)
+                const lines = a.lines || [a.label];
+                const lh = 24, up = !side && s < 0;
+                lines.forEach((ln, k) => {
+                    el('tspan', { x: t.getAttribute('x'),
+                        dy: k === 0 ? (up ? -(lines.length - 1) * lh : side ? -(lines.length - 1) * lh / 2 : 0) : lh }, t).textContent = ln;
+                });
             }
             bindHover(g, 'app' + i, text);
         });
